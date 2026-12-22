@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#061A47">
+  <meta name="description" content="Калькулятор предварительной стоимости дизайн-проекта помещения: площадь, тип объекта, индивидуальное освещение и срочность. С расшифровкой каждой строки.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23061A47'/%3E%3Crect x='8' y='8' width='24' height='24' rx='2' fill='none' stroke='%23F3D58A' stroke-width='1.6'/%3E%3Cpath d='M8 16h7V8M15 16h17M15 24h7v8M22 24h10' fill='none' stroke='%23E7B84B' stroke-width='1.8'/%3E%3C/svg%3E">
+  <title>Калькулятор стоимости дизайн-проекта помещения</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #071F55;
+      --surface: #0C3077;
+      --surface-strong: #123C88;
+      --ink: #F3D58A;
+      --ink-strong: #061A47;
+      --muted: #CDBF9D;
+      --line: rgba(235, 194, 105, 0.23);
+      --line-strong: #B8A06D;
+      --accent: #E7B84B;
+      --accent-dark: #F6D585;
+      --accent-soft: #E8BC5C;
+      --accent-bright: #F6DD9D;
+      --sage-soft: #EAC366;
+      --success: #FFE9A8;
+      --success-soft: #F2DDA0;
+      --error: #FFB8A1;
+      --radius: 28px;
+      --shadow: 0 22px 64px rgba(0, 7, 27, 0.34);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-width: 280px;
+      margin: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, p, ul, fieldset, legend {
+      margin: 0;
+      padding: 0;
+    }
+
+    fieldset {
+      min-width: 0;
+      border: 0;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    ::selection {
+      background: var(--accent-bright);
+      color: var(--ink-strong);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-dark);
+      outline-offset: 3px;
+    }
+
+    .hero :focus-visible {
+      outline-color: #FFE5A6;
+    }
+
+    .calc-summary :focus-visible,
+    .lead__intro :focus-visible {
+      outline-color: var(--ink-strong);
+    }
+
+    .container {
+      width: min(calc(100% - 48px), 1180px);
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--accent-bright);
+      color: var(--ink-strong);
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+      transform: translateY(-160%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--accent-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+
+    .disclaimer {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Hero */
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 520px at 86% 42%, rgba(34, 82, 181, 0.62) 0%, rgba(34, 82, 181, 0) 64%),
+        linear-gradient(135deg, #04163E 0%, #082866 48%, #051A46 100%);
+      color: #F6DC99;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(243, 213, 138, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(243, 213, 138, 0.07) 1px, transparent 1px);
+      background-size: 84px 84px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 94%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 94%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 80px;
+      right: -210px;
+      z-index: -1;
+      width: 690px;
+      height: 690px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(48, 102, 220, 0.38) 0%, rgba(48, 102, 220, 0.14) 38%, rgba(48, 102, 220, 0) 69%);
+      pointer-events: none;
+    }
+
+    .hero__bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(243, 213, 138, 0.2);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      flex: none;
+    }
+
+    .brand__mark {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      color: #F6DA8F;
+    }
+
+    .brand__text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1;
+    }
+
+    .brand__text strong {
+      color: #F9E4AA;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand__text small {
+      color: rgba(243, 213, 138, 0.68);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .hero__nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      color: rgba(246, 222, 158, 0.9);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .hero__nav-icon {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(243, 213, 138, 0.34);
+      border-radius: 50%;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero__nav:hover .hero__nav-icon {
+      transform: translateY(2px);
+      border-color: var(--accent-bright);
+      background: var(--accent-bright);
+      color: var(--ink-strong);
+    }
+
+    .hero__main {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      align-items: center;
+      gap: 42px;
+      padding-top: 74px;
+      padding-bottom: 86px;
+    }
+
+    .hero__copy {
+      max-width: 630px;
+    }
+
+    .hero .eyebrow {
+      color: var(--accent-bright);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      max-width: 650px;
+      color: #F9E5AD;
+      font-family: var(--serif);
+      font-size: clamp(48px, 5.65vw, 82px);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .hero__lede {
+      max-width: 540px;
+      margin-top: 28px;
+      color: rgba(244, 222, 165, 0.84);
+      font-size: clamp(16px, 1.35vw, 18px);
+      line-height: 1.65;
+    }
+
+    .hero__facts {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-content: start;
+      gap: 16px 34px;
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(243, 213, 138, 0.2);
+    }
+
+    .hero__facts li {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .hero__facts strong {
+      color: #F9E4AA;
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .hero__facts span {
+      color: rgba(243, 213, 138, 0.72);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .hero__art {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 510px;
+      padding: 12px 8px;
+    }
+
+    .hero__art::before {
+      content: "";
+      position: absolute;
+      width: min(86%, 440px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(243, 213, 138, 0.32);
+      border-radius: 50%;
+    }
+
+    .hero__art::after {
+      content: "";
+      position: absolute;
+      top: 6%;
+      right: 3%;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 15px rgba(232, 188, 92, 0.16);
+    }
+
+    .plan-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 468px);
+      padding: 18px 20px 15px;
+      border-radius: 3px;
+      background: #F5E9CB;
+      color: #061A47;
+      box-shadow: 0 36px 80px rgba(0, 6, 25, 0.5), 0 1px 0 rgba(255, 248, 225, 0.55) inset;
+      transform: rotate(-2.2deg);
+    }
+
+    .plan-card__bar,
+    .plan-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #3A5587;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .plan-card__bar {
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(10, 42, 105, 0.2);
+    }
+
+    .plan-card__bar span:last-child {
+      color: #825A17;
+    }
+
+    .plan-svg {
+      width: 100%;
+      height: auto;
+      margin-top: 6px;
+    }
+
+    .plan-label {
+      fill: #3A5587;
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+    }
+
+    .plan-card__foot {
+      padding-top: 11px;
+      border-top: 1px solid rgba(10, 42, 105, 0.2);
+      letter-spacing: 0.08em;
+    }
+
+    .price-tag {
+      position: absolute;
+      right: 2px;
+      bottom: 22px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px 11px;
+      border-radius: 2px;
+      background: var(--accent-bright);
+      color: #061A47;
+      box-shadow: 0 16px 38px rgba(0, 6, 25, 0.36);
+      transform: rotate(2.5deg);
+    }
+
+    .price-tag__dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--ink-strong);
+    }
+
+    .price-tag small {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .price-tag strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* Calculator */
+
+    .calculator {
+      padding-top: 88px;
+      padding-bottom: 26px;
+    }
+
+    .calculator:focus {
+      outline: none;
+    }
+
+    .section-head {
+      margin-bottom: 38px;
+    }
+
+    .section-head .eyebrow {
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      max-width: 980px;
+      font-family: var(--serif);
+      font-size: clamp(38px, 4vw, 56px);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+    }
+
+    .section-head h2 em {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .calc-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    .calc-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      flex: 1 1 0;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .calc-main > * {
+      min-width: 0;
+    }
+
+    .calc-summary {
+      position: sticky;
+      top: 24px;
+      flex: 0 0 clamp(322px, 30vw, 358px);
+      isolation: isolate;
+      overflow: hidden;
+      padding: 30px 30px 27px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, #F4D47F 0%, #E5B954 100%);
+      color: var(--ink-strong);
+      box-shadow: 0 26px 58px rgba(0, 6, 25, 0.34);
+    }
+
+    .calc-summary::before {
+      content: "";
+      position: absolute;
+      top: -108px;
+      right: -104px;
+      z-index: -1;
+      width: 264px;
+      height: 264px;
+      border: 1px solid rgba(6, 26, 71, 0.2);
+      border-radius: 50%;
+    }
+
+    .calc-summary::after {
+      content: "";
+      position: absolute;
+      top: -32px;
+      right: -28px;
+      z-index: -1;
+      width: 112px;
+      height: 112px;
+      border: 1px solid rgba(6, 26, 71, 0.14);
+      border-radius: 50%;
+    }
+
+    .summary__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .summary__label {
+      color: #0A255F;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .summary__live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+      color: #0A255F;
+      font-size: 10.5px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .summary__live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-strong);
+      box-shadow: 0 0 0 4px rgba(6, 26, 71, 0.16);
+      animation: live-pulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes live-pulse {
+      50% {
+        box-shadow: 0 0 0 8px rgba(6, 26, 71, 0);
+      }
+    }
+
+    .summary__amount {
+      display: block;
+      color: #061A47;
+      font-family: var(--serif);
+      font-size: clamp(46px, 4.15vw, 58px);
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .summary__config {
+      min-height: 44px;
+      margin-top: 14px;
+      color: #1D3567;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .summary__divider {
+      height: 1px;
+      margin: 22px 0 17px;
+      background: rgba(6, 26, 71, 0.24);
+    }
+
+    .summary__disclaimer {
+      margin: 0;
+      color: #1C3364;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .params {
+      padding: 4px 34px 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      padding: 28px 0 30px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field--last {
+      padding-bottom: 22px;
+      border-bottom: 0;
+    }
+
+    .field__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: 22px;
+    }
+
+    .field__title {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.012em;
+      line-height: 1.35;
+    }
+
+    .field__num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 29px;
+      height: 22px;
+      padding: 0 6px;
+      flex: none;
+      border: 1px solid rgba(243, 213, 138, 0.36);
+      border-radius: 999px;
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+
+    .field__value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      flex: none;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 36px;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .field__value small {
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .range-control {
+      --range-gutter: 60px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-btn {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 23px;
+      font-weight: 400;
+      line-height: 1;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .range-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--ink-strong);
+    }
+
+    .range-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .range-btn:disabled {
+      opacity: 0.34;
+      background: var(--paper);
+    }
+
+    .range {
+      --fill: 25%;
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      height: 50px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0 var(--fill), #2D4C8B var(--fill) 100%) center / 100% 6px no-repeat;
+      cursor: pointer;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .range::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      margin-top: -12px;
+      border: 3px solid var(--ink-strong);
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 4px 12px rgba(0, 5, 20, 0.36);
+      cursor: grab;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .range:hover::-webkit-slider-thumb {
+      box-shadow: 0 5px 16px rgba(0, 5, 20, 0.46);
+    }
+
+    .range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.08);
+    }
+
+    .range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .range::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--ink-strong);
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 4px 12px rgba(0, 5, 20, 0.36);
+      cursor: grab;
+    }
+
+    .range:focus-visible {
+      outline: 2px solid var(--accent-dark);
+      outline-offset: 2px;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      margin: 1px 60px 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+
+    .range-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      margin-top: 12px;
+      padding: 5px 12px 5px 10px;
+      border-radius: 999px;
+      background: #091F53;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .range-note::before {
+      content: "";
+      display: block;
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .range-note.is-active {
+      background: var(--sage-soft);
+      color: var(--ink-strong);
+    }
+
+    .range-note.is-active::before {
+      background: var(--ink-strong);
+    }
+
+    .type-field {
+      padding-bottom: 28px;
+    }
+
+    .type-field legend {
+      float: left;
+      width: 100%;
+    }
+
+    .type-list {
+      display: grid;
+      clear: both;
+      gap: 10px;
+    }
+
+    .type-option {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .type-option input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .type-option__body {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      min-height: 68px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface-strong);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .type-option:hover .type-option__body {
+      border-color: var(--line-strong);
+      background: #174394;
+    }
+
+    .type-option input:checked + .type-option__body {
+      border-color: var(--ink);
+      background: #1A4B9F;
+      box-shadow: inset 0 0 0 0.5px var(--ink), 0 0 0 3px rgba(231, 184, 75, 0.1);
+    }
+
+    .type-option input:focus-visible + .type-option__body {
+      outline: 3px solid var(--accent-dark);
+      outline-offset: 2px;
+    }
+
+    .radio-mark {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 50%;
+      background: #071F55;
+      transition: border-color 0.18s ease;
+    }
+
+    .radio-mark::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.18s ease;
+    }
+
+    .type-option input:checked + .type-option__body .radio-mark {
+      border-color: var(--accent);
+    }
+
+    .type-option input:checked + .type-option__body .radio-mark::after {
+      transform: scale(1);
+    }
+
+    .type-option__name {
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+
+    .type-option__rate {
+      color: var(--ink);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      line-height: 1.4;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .type-option__rate small {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .field__helper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin: -6px 0 17px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .price-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 27px;
+      padding: 4px 10px;
+      border: 1px solid rgba(243, 213, 138, 0.36);
+      border-radius: 999px;
+      background: rgba(231, 184, 75, 0.14);
+      color: var(--accent-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 66px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .switch-row__text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .switch-row__hint {
+      padding-left: 40px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .switch-row__hint strong {
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+
+    .switch {
+      position: relative;
+      display: block;
+      width: 60px;
+      height: 36px;
+      flex: none;
+      border-radius: 999px;
+      background: #2C4B8A;
+      box-shadow: inset 0 0 0 1px rgba(243, 213, 138, 0.22);
+      transition: background-color 0.2s ease;
+    }
+
+    .switch__thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 2px 7px rgba(0, 5, 20, 0.38);
+      transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.25, 1), background-color 0.2s ease;
+    }
+
+    #urgent:checked + .switch {
+      background: var(--accent);
+    }
+
+    #urgent:checked + .switch .switch__thumb {
+      transform: translateX(24px);
+      background: var(--ink-strong);
+    }
+
+    #urgent:focus-visible + .switch {
+      outline: 3px solid var(--accent-dark);
+      outline-offset: 3px;
+    }
+
+    .params__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 4px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      transition: color 0.18s ease;
+    }
+
+    .reset-btn:hover {
+      color: var(--accent-dark);
+    }
+
+    .reset-btn svg {
+      flex: none;
+    }
+
+    .params__count {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    /* Breakdown */
+
+    .breakdown {
+      padding: 30px 32px 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .breakdown__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-bottom: 14px;
+    }
+
+    .breakdown .eyebrow {
+      margin-bottom: 9px;
+      font-size: 10.5px;
+    }
+
+    .breakdown h3 {
+      font-family: var(--serif);
+      font-size: clamp(25px, 2.5vw, 30px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .auto-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 3px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .auto-note::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .receipt__row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+      transition: opacity 0.18s ease;
+    }
+
+    .receipt__desc {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .receipt__label {
+      color: var(--ink);
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.005em;
+      line-height: 1.45;
+    }
+
+    .receipt__meta {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .receipt__amount {
+      flex: none;
+      padding-top: 1px;
+      color: var(--ink);
+      font-size: 16.5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      line-height: 1.45;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .receipt__amount--plus {
+      color: var(--accent-bright);
+    }
+
+    .receipt__amount--minus {
+      color: var(--success);
+    }
+
+    .receipt__row.is-muted .receipt__label,
+    .receipt__row.is-muted .receipt__amount {
+      color: #9AABCE;
+    }
+
+    .receipt__row.is-muted .receipt__meta {
+      color: #9AABCE;
+    }
+
+    .receipt__total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 10px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: #16408B;
+      box-shadow: inset 0 0 0 1px rgba(243, 213, 138, 0.22);
+    }
+
+    .receipt__total-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .receipt__total-label {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .receipt__total-meta {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .receipt__total-value {
+      flex: none;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(28px, 2.8vw, 34px);
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .breakdown__note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    /* Lead form */
+
+    .lead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      margin-top: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 213, 138, 0.25);
+      border-radius: 32px;
+      background: var(--surface);
+      box-shadow: 0 30px 74px rgba(0, 6, 25, 0.36);
+    }
+
+    .lead__intro {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 44px 44px 40px;
+      background: var(--accent-soft);
+      color: var(--ink-strong);
+    }
+
+    .lead__intro::before {
+      content: "";
+      position: absolute;
+      top: -146px;
+      right: -146px;
+      z-index: -1;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(6, 26, 71, 0.22);
+      border-radius: 50%;
+    }
+
+    .lead__intro::after {
+      content: "";
+      position: absolute;
+      right: 46px;
+      bottom: -110px;
+      z-index: -1;
+      width: 250px;
+      height: 250px;
+      border: 1px solid rgba(6, 26, 71, 0.16);
+      border-radius: 50%;
+    }
+
+    .lead__intro .eyebrow {
+      margin-bottom: 19px;
+      color: var(--ink-strong);
+    }
+
+    .lead__intro h2 {
+      max-width: 520px;
+      font-family: var(--serif);
+      font-size: clamp(38px, 4vw, 54px);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .lead__intro h2 em {
+      color: #031336;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .lead__title-tail {
+      white-space: nowrap;
+    }
+
+    .lead__text {
+      max-width: 430px;
+      margin-top: 18px;
+      color: #0B2458;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    .lead__total {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(6, 26, 71, 0.28);
+    }
+
+    .lead__total-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #0B2458;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    .lead__amount {
+      display: block;
+      color: var(--ink-strong);
+      font-family: var(--serif);
+      font-size: clamp(46px, 5.45vw, 72px);
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .lead__disclaimer {
+      margin-top: 14px;
+      color: #132A5A;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .lead__form-panel {
+      padding: 42px 44px 40px;
+      background: var(--surface);
+    }
+
+    .lead-form {
+      display: flex;
+      flex-direction: column;
+      gap: 19px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-field label {
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+    }
+
+    .form-field input {
+      width: 100%;
+      height: 56px;
+      padding: 0 16px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      outline: none;
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.4;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-field input::placeholder {
+      color: #A9B8D8;
+      opacity: 1;
+    }
+
+    .form-field input:hover {
+      border-color: var(--accent-dark);
+    }
+
+    .form-field input:focus {
+      border-color: var(--accent-dark);
+      background: #18479B;
+      box-shadow: 0 0 0 3px rgba(231, 184, 75, 0.22);
+    }
+
+    .form-field input[aria-invalid="true"] {
+      border-color: var(--error);
+      background: #172451;
+    }
+
+    .form-field input[aria-invalid="true"]:focus {
+      box-shadow: 0 0 0 3px rgba(255, 184, 161, 0.2);
+    }
+
+    .form-hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .form-error {
+      color: var(--error);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      min-height: 58px;
+      margin-top: 2px;
+      padding: 14px 20px 14px 22px;
+      border: 1px solid var(--ink);
+      border-radius: 15px;
+      background: var(--ink);
+      color: var(--ink-strong);
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.35;
+      text-align: left;
+      touch-action: manipulation;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .submit-btn svg {
+      flex: none;
+      transition: transform 0.18s ease;
+    }
+
+    .submit-btn:hover {
+      border-color: var(--accent-dark);
+      background: var(--accent-dark);
+    }
+
+    .submit-btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .form-demo-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .form-demo-note svg {
+      flex: none;
+      margin-top: 2px;
+    }
+
+    .form-success {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 16px;
+      border: 1px solid #C6A659;
+      border-radius: 16px;
+      background: var(--success-soft);
+      color: var(--ink-strong);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .form-success__icon {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--ink-strong);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .form-success strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .form-success p {
+      color: #142F63;
+    }
+
+    .footer {
+      padding: 38px 0 42px;
+    }
+
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .footer__brand {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .footer__note {
+      max-width: 430px;
+    }
+
+    .footer__top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .footer__top span {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .footer__top:hover span {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--ink-strong);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1040px) {
+      .container {
+        width: min(calc(100% - 40px), 1180px);
+      }
+
+      .hero__main {
+        gap: 28px;
+      }
+
+      .hero__facts {
+        gap: 14px 24px;
+      }
+
+      .calc-layout {
+        gap: 22px;
+      }
+
+      .params {
+        padding-inline: 26px;
+      }
+
+      .breakdown {
+        padding-inline: 26px;
+      }
+
+      .lead__intro,
+      .lead__form-panel {
+        padding-inline: 34px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero__main {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 58px;
+        padding-bottom: 62px;
+      }
+
+      .hero__copy {
+        max-width: 700px;
+      }
+
+      .hero__art {
+        display: none;
+      }
+
+      .calculator {
+        padding-top: 68px;
+      }
+
+      .calc-layout {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+      }
+
+      .calc-main {
+        flex: none;
+        width: 100%;
+      }
+
+      .calc-summary {
+        order: -1;
+        top: 8px;
+        flex: none;
+        width: 100%;
+        padding: 15px 20px 13px;
+        border-radius: 20px;
+        box-shadow: 0 0 0 10px var(--paper), 0 12px 34px rgba(0, 6, 25, 0.42);
+      }
+
+      .calculator :is(button, input, a) {
+        scroll-margin-top: 150px;
+        scroll-margin-bottom: 24px;
+      }
+
+      .summary__top {
+        margin-bottom: 2px;
+      }
+
+      .summary__live {
+        display: none;
+      }
+
+      .summary__amount {
+        font-size: clamp(38px, 7.5vw, 48px);
+        line-height: 1.08;
+      }
+
+      .summary__config,
+      .summary__divider {
+        display: none;
+      }
+
+      .summary__disclaimer {
+        margin-top: 4px;
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .lead {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .lead__intro h2 {
+        max-width: 600px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .section-head {
+        margin-bottom: 28px;
+      }
+
+      .breakdown__head {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: min(calc(100% - 32px), 1180px);
+      }
+
+      .hero__bar {
+        padding-top: 17px;
+        padding-bottom: 17px;
+      }
+
+      .brand {
+        gap: 9px;
+      }
+
+      .brand__mark {
+        width: 31px;
+        height: 31px;
+      }
+
+      .brand__text strong {
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+      }
+
+      .brand__text small {
+        font-size: 8.5px;
+        letter-spacing: 0.12em;
+      }
+
+      .hero__nav {
+        gap: 7px;
+        font-size: 12px;
+      }
+
+      .hero__nav-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .hero__main {
+        padding-top: 46px;
+        padding-bottom: 50px;
+      }
+
+      .hero .eyebrow {
+        margin-bottom: 19px;
+      }
+
+      .hero h1 {
+        font-size: clamp(43px, 12.7vw, 62px);
+        letter-spacing: -0.043em;
+        line-height: 1.01;
+      }
+
+      .hero__lede {
+        margin-top: 22px;
+        font-size: 15.5px;
+        line-height: 1.62;
+      }
+
+      .hero__facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 20px;
+        margin-top: 28px;
+        padding-top: 21px;
+      }
+
+      .hero__facts strong {
+        font-size: 23px;
+      }
+
+      .calculator {
+        padding-top: 52px;
+        padding-bottom: 14px;
+      }
+
+      .section-head {
+        margin-bottom: 25px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(35px, 9.6vw, 47px);
+      }
+
+      .calc-main {
+        gap: 18px;
+      }
+
+      .params {
+        padding: 2px 20px 13px;
+        border-radius: 24px;
+      }
+
+      .field {
+        padding: 23px 0 25px;
+      }
+
+      .field__head {
+        gap: 12px;
+        margin-bottom: 17px;
+      }
+
+      .field__title {
+        gap: 9px;
+        font-size: 15.5px;
+      }
+
+      .field__value {
+        font-size: 32px;
+      }
+
+      .field__value small {
+        font-size: 12px;
+      }
+
+      .range-control {
+        --range-gutter: 56px;
+        gap: 10px;
+      }
+
+      .range-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+      }
+
+      .range {
+        height: 52px;
+      }
+
+      .range::-webkit-slider-thumb {
+        width: 34px;
+        height: 34px;
+        margin-top: -14px;
+      }
+
+      .range::-moz-range-thumb {
+        width: 34px;
+        height: 34px;
+      }
+
+      .range-scale {
+        margin-top: 0;
+        margin-right: 56px;
+        margin-left: 56px;
+        font-size: 11px;
+      }
+
+      .range-note {
+        margin-top: 10px;
+        font-size: 11.5px;
+      }
+
+      .type-option__body {
+        gap: 12px;
+        min-height: 70px;
+        padding: 13px 14px;
+      }
+
+      .type-option__name {
+        font-size: 15px;
+      }
+
+      .type-option__rate {
+        font-size: 14px;
+      }
+
+      .switch-row {
+        gap: 14px;
+      }
+
+      .switch-row__hint {
+        padding-left: 40px;
+      }
+
+      .params__count {
+        font-size: 11px;
+      }
+
+      .breakdown {
+        padding: 24px 20px 22px;
+        border-radius: 24px;
+      }
+
+      .breakdown h3 {
+        font-size: 26px;
+      }
+
+      .receipt__row {
+        gap: 15px;
+        padding: 15px 0;
+      }
+
+      .receipt__label {
+        font-size: 15px;
+      }
+
+      .receipt__amount {
+        font-size: 16px;
+      }
+
+      .receipt__meta {
+        font-size: 12px;
+      }
+
+      .receipt__total {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .receipt__total-value {
+        font-size: 28px;
+      }
+
+      .lead {
+        margin-top: 18px;
+        border-radius: 26px;
+      }
+
+      .lead__intro {
+        padding: 30px 23px 28px;
+      }
+
+      .lead__intro h2 {
+        font-size: clamp(30px, 8.8vw, 44px);
+      }
+
+      .lead__text {
+        margin-top: 15px;
+        font-size: 15px;
+      }
+
+      .lead__total {
+        margin-top: 27px;
+        padding-top: 19px;
+      }
+
+      .lead__amount {
+        font-size: clamp(46px, 13vw, 64px);
+      }
+
+      .lead__form-panel {
+        padding: 27px 23px 26px;
+      }
+
+      .footer {
+        padding: 26px 0 30px;
+      }
+
+      .footer__inner {
+        padding-top: 20px;
+      }
+
+      .footer__note {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .brand__text small {
+        display: none;
+      }
+
+      .type-option__body {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        row-gap: 2px;
+        padding: 14px;
+      }
+
+      .radio-mark {
+        margin-top: 1px;
+      }
+
+      .type-option__name {
+        line-height: 1.38;
+      }
+
+      .type-option__rate {
+        grid-column: 2;
+        justify-self: start;
+        font-size: 13px;
+        text-align: left;
+      }
+
+      .type-option__rate small {
+        font-size: 11px;
+      }
+
+      .field__helper {
+        margin-top: -7px;
+      }
+
+      .switch-row {
+        align-items: flex-start;
+      }
+
+      .switch-row .switch {
+        margin-top: 2px;
+      }
+
+      .switch-row__hint {
+        padding-left: 0;
+      }
+
+      .params__count {
+        display: none;
+      }
+
+      .breakdown__head {
+        margin-bottom: 9px;
+      }
+
+      .auto-note {
+        padding-bottom: 0;
+      }
+
+      .receipt__total-value {
+        font-size: 27px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .hero__nav {
+        font-size: 0;
+        gap: 0;
+      }
+
+      .hero__nav-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .hero__facts {
+        gap: 14px 14px;
+      }
+
+      .hero__facts strong {
+        font-size: 22px;
+      }
+
+      .params {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .field__title {
+        gap: 8px;
+        font-size: 15px;
+      }
+
+      .field__num {
+        min-width: 27px;
+        height: 21px;
+        padding: 0 5px;
+        font-size: 10px;
+      }
+
+      .field__value {
+        font-size: 30px;
+      }
+
+      .range-control {
+        --range-gutter: 52px;
+        gap: 8px;
+      }
+
+      .range-btn {
+        width: 44px;
+        height: 44px;
+      }
+
+      .range-scale {
+        margin-right: 52px;
+        margin-left: 52px;
+      }
+
+      .breakdown {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .receipt__total {
+        padding: 14px;
+      }
+
+      .receipt__total-meta {
+        display: none;
+      }
+
+      .receipt__total-value {
+        font-size: 25px;
+      }
+
+      .lead__intro {
+        padding-right: 20px;
+        padding-left: 20px;
+      }
+
+      .lead__form-panel {
+        padding-right: 18px;
+        padding-left: 18px;
+      }
+
+      .summary__label {
+        font-size: 9.5px;
+        letter-spacing: 0.11em;
+      }
+
+      .summary__amount {
+        font-size: clamp(35px, 10.8vw, 39px);
+      }
+
+      .lead__amount {
+        font-size: clamp(38px, 13vw, 46px);
+      }
+
+      .lead__intro h2 {
+        font-size: clamp(26px, 8.4vw, 32px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Перейти к калькулятору</a>
+
+  <main>
+    <section class="hero" id="page-top" aria-labelledby="hero-title">
+      <header class="hero__bar container">
+        <a class="brand" href="#page-top" aria-label="Дизайн-проект помещения — в начало страницы">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="34" height="34" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M3 14h11V3M14 14h23M14 24h10v13M24 24h13" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          <span class="brand__text">
+            <strong>Дизайн-проект</strong>
+            <small>калькулятор стоимости</small>
+          </span>
+        </a>
+        <a class="hero__nav" href="#calculator">
+          <span>К расчёту</span>
+          <span class="hero__nav-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2.5v10.5M3.8 8.8 8 13l4.2-4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </a>
+      </header>
+
+      <div class="hero__main container">
+        <div class="hero__copy">
+          <p class="eyebrow">Дизайн-проект помещения</p>
+          <h1 id="hero-title">Стоимость, которую видно <em>сразу.</em></h1>
+          <p class="hero__lede">Настройте площадь, тип объекта и дополнительные опции — итог и расшифровка обновятся сразу.</p>
+          <ul class="hero__facts" aria-label="Ключевые параметры расчёта">
+            <li><strong>30–150</strong><span>м² · площадь</span></li>
+            <li><strong>3</strong><span>типа объекта</span></li>
+            <li><strong>−10%</strong><span>от 105 м²</span></li>
+            <li><strong>+20%</strong><span>за срочность</span></li>
+          </ul>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+          <div class="plan-card">
+            <div class="plan-card__bar"><span>Лист 01</span><span>Планировка</span></div>
+            <svg class="plan-svg" viewBox="0 0 500 390" role="presentation" focusable="false">
+              <defs>
+                <pattern id="plan-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M20 0H0V20" fill="none" stroke="#0B2B6B" stroke-opacity="0.075"/>
+                </pattern>
+              </defs>
+              <rect x="6" y="6" width="488" height="378" rx="2" fill="url(#plan-grid)"/>
+
+              <!-- Room fills -->
+              <rect x="48" y="42" width="274" height="310" fill="#F4E8C9"/>
+              <rect x="322" y="42" width="130" height="162" fill="#F7ECCD"/>
+              <rect x="322" y="204" width="130" height="148" fill="#E8EDF4"/>
+
+              <!-- Living room rug -->
+              <rect x="72" y="120" width="202" height="132" rx="12" fill="#D6E2F1"/>
+
+              <!-- Walls -->
+              <rect x="48" y="42" width="404" height="310" fill="none" stroke="#0B2B6B" stroke-width="7"/>
+              <path d="M322 42V128M322 172V254M322 298V352M322 204H452" fill="none" stroke="#0B2B6B" stroke-width="5" stroke-linecap="square"/>
+
+              <!-- Windows -->
+              <g fill="none">
+                <path d="M96 42H156M365 42H415M100 352H158" stroke="#F9F1DB" stroke-width="9"/>
+                <path d="M96 42H156M365 42H415M100 352H158" stroke="#0B2B6B" stroke-width="1.4"/>
+              </g>
+
+              <!-- Doors -->
+              <g fill="none" stroke="#0B2B6B" stroke-width="1.8" stroke-linecap="round">
+                <path d="M322 172H278"/>
+                <path d="M278 172A44 44 0 0 1 322 128" stroke-opacity="0.6"/>
+                <path d="M322 298H278"/>
+                <path d="M278 298A44 44 0 0 1 322 254" stroke-opacity="0.6"/>
+              </g>
+
+              <!-- Living room sofa -->
+              <rect x="72" y="62" width="154" height="46" rx="10" fill="#123E8D" stroke="#0B2B6B" stroke-width="2.4"/>
+              <rect x="78" y="68" width="43" height="33" rx="6" fill="#1B4BA0" stroke="#0B2B6B" stroke-width="1.4"/>
+              <rect x="127" y="68" width="43" height="33" rx="6" fill="#1B4BA0" stroke="#0B2B6B" stroke-width="1.4"/>
+              <rect x="176" y="68" width="43" height="33" rx="6" fill="#1B4BA0" stroke="#0B2B6B" stroke-width="1.4"/>
+
+              <!-- Coffee table -->
+              <ellipse cx="169" cy="180" rx="38" ry="27" fill="#FCF5E4" stroke="#0B2B6B" stroke-width="2.2"/>
+              <ellipse cx="169" cy="180" rx="24" ry="16" fill="#E7CE94"/>
+              <circle cx="177" cy="178" r="6" fill="#D6A33E"/>
+
+              <!-- Dining table and chairs -->
+              <rect x="208" y="234" width="38" height="14" rx="7" fill="#E2CA90" stroke="#0B2B6B" stroke-width="1.8"/>
+              <rect x="208" y="299" width="38" height="14" rx="7" fill="#E2CA90" stroke="#0B2B6B" stroke-width="1.8"/>
+              <rect x="175" y="260" width="16" height="32" rx="7" fill="#E2CA90" stroke="#0B2B6B" stroke-width="1.8"/>
+              <rect x="264" y="260" width="16" height="32" rx="7" fill="#E2CA90" stroke="#0B2B6B" stroke-width="1.8"/>
+              <rect x="186" y="252" width="83" height="38" rx="19" fill="#FCF4DE" stroke="#0B2B6B" stroke-width="2.2"/>
+              <circle cx="215" cy="271" r="5" fill="#174799"/>
+              <circle cx="241" cy="271" r="7" fill="#D7A43E"/>
+
+              <!-- Kitchen -->
+              <rect x="64" y="310" width="124" height="34" rx="4" fill="#DFCB96" stroke="#0B2B6B" stroke-width="2.2"/>
+              <rect x="74" y="317" width="40" height="20" rx="5" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="1.6"/>
+              <path d="M92 317V308Q92 303 98 303H104" fill="none" stroke="#0B2B6B" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="146" cy="327" r="8" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="1.6"/>
+              <circle cx="167" cy="327" r="8" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="1.6"/>
+
+              <!-- Plant -->
+              <path d="M292 332V318" stroke="#0B2B6B" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="286" cy="317" rx="7" ry="11" transform="rotate(-28 286 317)" fill="#D6AC59" stroke="#0B2B6B" stroke-width="1.5"/>
+              <ellipse cx="298" cy="314" rx="7" ry="11" transform="rotate(28 298 314)" fill="#E8C784" stroke="#0B2B6B" stroke-width="1.5"/>
+              <ellipse cx="292" cy="308" rx="6" ry="10" fill="#D6AC59" stroke="#0B2B6B" stroke-width="1.5"/>
+              <rect x="282" y="331" width="20" height="16" rx="4" fill="#17418B" stroke="#0B2B6B" stroke-width="1.8"/>
+
+              <!-- Bedroom -->
+              <rect x="351" y="70" width="86" height="104" rx="9" fill="#FCF5E3" stroke="#0B2B6B" stroke-width="2.4"/>
+              <rect x="351" y="112" width="86" height="62" rx="8" fill="#1B4B9F" stroke="#0B2B6B" stroke-width="2.2"/>
+              <rect x="358" y="78" width="32" height="23" rx="6" fill="#FCF5E4" stroke="#0B2B6B" stroke-width="1.6"/>
+              <rect x="398" y="78" width="32" height="23" rx="6" fill="#FCF5E4" stroke="#0B2B6B" stroke-width="1.6"/>
+              <rect x="330" y="72" width="14" height="25" rx="3" fill="#E2CD98" stroke="#0B2B6B" stroke-width="1.6"/>
+              <circle cx="337" cy="79" r="4" fill="#E7B84B" stroke="#0B2B6B" stroke-width="1.2"/>
+
+              <!-- Bathroom -->
+              <rect x="340" y="220" width="96" height="42" rx="21" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="2.3"/>
+              <rect x="350" y="229" width="76" height="24" rx="12" fill="#D2E2F2" stroke="#0B2B6B" stroke-width="1.2"/>
+              <rect x="339" y="282" width="28" height="14" rx="3" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="2"/>
+              <ellipse cx="353" cy="314" rx="16" ry="20" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="2.2"/>
+              <ellipse cx="414" cy="310" rx="21" ry="14" fill="#FCF6E8" stroke="#0B2B6B" stroke-width="2.2"/>
+              <path d="M414 296V287Q414 283 420 283H426" fill="none" stroke="#0B2B6B" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Room labels -->
+              <text class="plan-label" x="72" y="291">КУХНЯ-ГОСТИНАЯ</text>
+              <text class="plan-label" x="329" y="195">СПАЛЬНЯ</text>
+              <text class="plan-label" x="331" y="344">ВАННАЯ</text>
+            </svg>
+            <div class="plan-card__foot"><span>Дизайн-проект помещения</span><span>30–150 м²</span></div>
+          </div>
+          <div class="price-tag">
+            <span class="price-tag__dot" aria-hidden="true"></span>
+            <span><small>Ставка за м²</small><strong>от 1 000 ₽/м²</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="calculator container" id="calculator" aria-labelledby="calc-title" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Калькулятор</p>
+          <h2 id="calc-title">Выбирай, какая будет <em>стоимость твоего проекта</em></h2>
+        </div>
+      </div>
+
+      <div class="calc-layout">
+        <div class="calc-main">
+          <div class="params" aria-label="Параметры дизайн-проекта">
+            <div class="field">
+              <div class="field__head">
+                <label class="field__title" for="area"><span class="field__num" aria-hidden="true">01</span>Площадь помещения</label>
+                <output class="field__value" id="area-value" for="area" aria-live="off"><span id="area-value-number">60</span><small>м²</small></output>
+              </div>
+              <div class="range-control">
+                <button class="range-btn" type="button" id="area-minus" aria-label="Уменьшить площадь на 1 квадратный метр">−</button>
+                <input class="range" type="range" id="area" min="30" max="150" step="1" value="60" aria-valuetext="60 квадратных метров" aria-describedby="area-hint">
+                <button class="range-btn" type="button" id="area-plus" aria-label="Увеличить площадь на 1 квадратный метр">+</button>
+              </div>
+              <div class="range-scale" aria-hidden="true"><span>30 м²</span><span>150 м²</span></div>
+              <p class="range-note" id="area-hint"><span id="area-hint-text">До скидки 10% — 45 м²</span></p>
+            </div>
+
+            <fieldset class="field type-field">
+              <legend class="field__head">
+                <span class="field__title"><span class="field__num" aria-hidden="true">02</span>Тип объекта</span>
+              </legend>
+              <div class="type-list">
+                <label class="type-option">
+                  <input type="radio" name="object-type" id="type-one" value="one" checked>
+                  <span class="type-option__body">
+                    <span class="radio-mark" aria-hidden="true"></span>
+                    <span class="type-option__name">Однокомнатная квартира</span>
+                    <span class="type-option__rate">1 000 <small>₽/м²</small></span>
+                  </span>
+                </label>
+                <label class="type-option">
+                  <input type="radio" name="object-type" id="type-two-bath" value="two-bath">
+                  <span class="type-option__body">
+                    <span class="radio-mark" aria-hidden="true"></span>
+                    <span class="type-option__name">Квартира с двумя ванными комнатами</span>
+                    <span class="type-option__rate">1 500 <small>₽/м²</small></span>
+                  </span>
+                </label>
+                <label class="type-option">
+                  <input type="radio" name="object-type" id="type-house" value="house">
+                  <span class="type-option__body">
+                    <span class="radio-mark" aria-hidden="true"></span>
+                    <span class="type-option__name">Частный дом</span>
+                    <span class="type-option__rate">1 750 <small>₽/м²</small></span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <div class="field__head">
+                <label class="field__title" for="lights"><span class="field__num" aria-hidden="true">03</span>Индивидуальное освещение</label>
+                <output class="field__value" id="lights-value" for="lights" aria-live="off"><span id="lights-value-number">0</span><small>ед.</small></output>
+              </div>
+              <p class="field__helper"><span class="price-chip">700 ₽ за единицу</span><span>От 0 до 50 единиц, шаг 1</span></p>
+              <div class="range-control">
+                <button class="range-btn" type="button" id="lights-minus" aria-label="Уменьшить количество освещения на 1 единицу">−</button>
+                <input class="range" type="range" id="lights" min="0" max="50" step="1" value="0" aria-valuetext="0 единиц освещения" aria-describedby="lights-hint">
+                <button class="range-btn" type="button" id="lights-plus" aria-label="Увеличить количество освещения на 1 единицу">+</button>
+              </div>
+              <div class="range-scale" aria-hidden="true"><span>0 ед.</span><span>50 ед.</span></div>
+              <p class="range-note" id="lights-hint"><span id="lights-hint-text">Освещение не добавлено</span></p>
+            </div>
+
+            <div class="field field--last">
+              <label class="switch-row" for="urgent">
+                <span class="switch-row__text">
+                  <span class="field__title"><span class="field__num" aria-hidden="true">04</span>Срочный дизайн-проект</span>
+                  <span class="switch-row__hint" id="urgent-hint">Надбавка <strong>+20%</strong> к стоимости по площади</span>
+                </span>
+                <input class="sr-only" type="checkbox" id="urgent" aria-describedby="urgent-hint">
+                <span class="switch" aria-hidden="true"><span class="switch__thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="params__foot">
+              <button class="reset-btn" type="button" id="reset">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3.2 7.1A6.2 6.2 0 1 1 3 11M3.2 7.1V2.9M3.2 7.1h4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Сбросить параметры
+              </button>
+              <span class="params__count">Цена меняется при каждом шаге</span>
+            </div>
+          </div>
+
+          <section class="breakdown" aria-labelledby="breakdown-title">
+            <div class="breakdown__head">
+              <div>
+                <p class="eyebrow">Расшифровка</p>
+                <h3 id="breakdown-title">Из чего складывается сумма</h3>
+              </div>
+              <span class="auto-note">обновляется сразу</span>
+            </div>
+
+            <div class="receipt" aria-label="Строки расчёта">
+              <div class="receipt__row" id="row-area">
+                <div class="receipt__desc">
+                  <span class="receipt__label">Стоимость по площади</span>
+                  <span class="receipt__meta" id="area-meta">60 м² × 1 000 ₽/м²</span>
+                </div>
+                <span class="receipt__amount" id="area-amount">60 000 ₽</span>
+              </div>
+
+              <div class="receipt__row is-muted" id="row-discount">
+                <div class="receipt__desc">
+                  <span class="receipt__label">Скидка от 105 м²</span>
+                  <span class="receipt__meta" id="discount-meta">Не применена: площадь меньше 105 м²</span>
+                </div>
+                <span class="receipt__amount" id="discount-amount">0 ₽</span>
+              </div>
+
+              <div class="receipt__row is-muted" id="row-urgent">
+                <div class="receipt__desc">
+                  <span class="receipt__label">Срочный дизайн-проект</span>
+                  <span class="receipt__meta" id="urgent-meta">Не выбран</span>
+                </div>
+                <span class="receipt__amount" id="urgent-amount">0 ₽</span>
+              </div>
+
+              <div class="receipt__row is-muted" id="row-lights">
+                <div class="receipt__desc">
+                  <span class="receipt__label">Индивидуальное освещение</span>
+                  <span class="receipt__meta" id="lights-meta">Не добавлено</span>
+                </div>
+                <span class="receipt__amount" id="lights-amount">0 ₽</span>
+              </div>
+            </div>
+
+            <div class="receipt__total">
+              <div class="receipt__total-copy">
+                <span class="receipt__total-label">Итого предварительно</span>
+                <span class="receipt__total-meta">С учётом выбранных параметров</span>
+              </div>
+              <output class="receipt__total-value" id="breakdown-total" for="area lights urgent type-one type-two-bath type-house" aria-live="off">60 000 ₽</output>
+            </div>
+
+            <p class="breakdown__note">Скидка 10% и срочная надбавка +20% применяются только к стоимости по площади. Стоимость индивидуального освещения прибавляется к итогу после них.</p>
+          </section>
+        </div>
+
+        <aside class="calc-summary" aria-labelledby="summary-label">
+          <div class="summary__top">
+            <span class="summary__label" id="summary-label">Предварительная стоимость</span>
+            <span class="summary__live">меняется сразу</span>
+          </div>
+          <output class="summary__amount" id="total" for="area lights urgent type-one type-two-bath type-house" aria-live="polite" aria-atomic="true">60 000 ₽</output>
+          <p class="summary__config" id="summary-config">60 м² · Однокомнатная квартира</p>
+          <div class="summary__divider" aria-hidden="true"></div>
+          <p class="disclaimer summary__disclaimer">Расчёт предварительный, точная цена — после замера.</p>
+        </aside>
+      </div>
+
+      <section class="lead" aria-labelledby="lead-title">
+        <div class="lead__intro">
+          <p class="eyebrow">Заявка</p>
+          <h2 id="lead-title">Оставьте заявку<br><span class="lead__title-tail">на <em>дизайн-проект</em></span></h2>
+          <p class="lead__text">Укажите имя и телефон. Сумма подставляется из расчёта и обновляется вместе с ним.</p>
+          <div class="lead__total">
+            <span class="lead__total-label">Сумма дизайн-проекта</span>
+            <output class="lead__amount" id="lead-total" for="area lights urgent type-one type-two-bath type-house" aria-live="off">60 000 ₽</output>
+            <p class="disclaimer lead__disclaimer">Расчёт предварительный, точная цена — после замера.</p>
+          </div>
+        </div>
+
+        <div class="lead__form-panel">
+          <form class="lead-form" id="lead-form" novalidate aria-labelledby="lead-title">
+            <div class="form-field">
+              <label for="lead-name">Имя</label>
+              <input id="lead-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Как к вам обращаться" aria-describedby="name-error">
+              <p class="form-error" id="name-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="lead-phone">Телефон</label>
+              <input id="lead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="Ваш номер телефона" aria-describedby="phone-hint phone-error">
+              <p class="form-hint" id="phone-hint">Формат любой: цифры, пробелы, скобки, дефисы или «+».</p>
+              <p class="form-error" id="phone-error" hidden></p>
+            </div>
+            <button class="submit-btn" type="submit">
+              <span>Сформировать заявку</span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <p class="form-demo-note">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 7.2v4M8 4.8v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span>Демо-режим: данные не отправляются и не сохраняются.</span>
+            </p>
+            <div class="form-success" id="form-success" role="status" aria-live="polite" hidden>
+              <span class="form-success__icon" aria-hidden="true">✓</span>
+              <div>
+                <strong>Заявка сформирована</strong>
+                <p id="form-success-text"></p>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer__inner">
+      <span class="footer__brand">Дизайн-проект помещения</span>
+      <span class="footer__note">Расчёт предварительный, точная цена — после замера.</span>
+      <a class="footer__top" href="#page-top">Наверх <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const RATES = Object.freeze({
+        'one': Object.freeze({ label: 'Однокомнатная квартира', rate: 1000 }),
+        'two-bath': Object.freeze({ label: 'Квартира с двумя ванными комнатами', rate: 1500 }),
+        'house': Object.freeze({ label: 'Частный дом', rate: 1750 })
+      });
+
+      const DEFAULTS = Object.freeze({ area: 60, type: 'one', lights: 0, urgent: false });
+      const AREA_MIN = 30;
+      const AREA_MAX = 150;
+      const LIGHTS_MAX = 50;
+      const LIGHTING_RATE = 700;
+      const DISCOUNT_FROM = 105;
+      const DISCOUNT_PERCENT = 10;
+      const URGENT_PERCENT = 20;
+
+      const numberFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+      const formatNumber = (value) => numberFormatter.format(value).replace(/\s/g, '\u00A0');
+      const formatRub = (value) => `${formatNumber(value)}\u00A0₽`;
+
+      const state = { ...DEFAULTS };
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const el = {
+        area: document.getElementById('area'),
+        areaValue: document.getElementById('area-value'),
+        areaValueNumber: document.getElementById('area-value-number'),
+        areaMinus: document.getElementById('area-minus'),
+        areaPlus: document.getElementById('area-plus'),
+        areaHint: document.getElementById('area-hint'),
+        areaHintText: document.getElementById('area-hint-text'),
+        lights: document.getElementById('lights'),
+        lightsValue: document.getElementById('lights-value'),
+        lightsValueNumber: document.getElementById('lights-value-number'),
+        lightsMinus: document.getElementById('lights-minus'),
+        lightsPlus: document.getElementById('lights-plus'),
+        lightsHint: document.getElementById('lights-hint'),
+        lightsHintText: document.getElementById('lights-hint-text'),
+        urgent: document.getElementById('urgent'),
+        typeRadios: Array.from(document.querySelectorAll('input[name="object-type"]')),
+        reset: document.getElementById('reset'),
+        total: document.getElementById('total'),
+        summaryConfig: document.getElementById('summary-config'),
+        areaMeta: document.getElementById('area-meta'),
+        areaAmount: document.getElementById('area-amount'),
+        rowDiscount: document.getElementById('row-discount'),
+        discountMeta: document.getElementById('discount-meta'),
+        discountAmount: document.getElementById('discount-amount'),
+        rowUrgent: document.getElementById('row-urgent'),
+        urgentMeta: document.getElementById('urgent-meta'),
+        urgentAmount: document.getElementById('urgent-amount'),
+        rowLights: document.getElementById('row-lights'),
+        lightsMeta: document.getElementById('lights-meta'),
+        lightsAmount: document.getElementById('lights-amount'),
+        breakdownTotal: document.getElementById('breakdown-total'),
+        leadTotal: document.getElementById('lead-total'),
+        leadForm: document.getElementById('lead-form'),
+        leadName: document.getElementById('lead-name'),
+        leadPhone: document.getElementById('lead-phone'),
+        nameError: document.getElementById('name-error'),
+        phoneError: document.getElementById('phone-error'),
+        formSuccess: document.getElementById('form-success'),
+        formSuccessText: document.getElementById('form-success-text')
+      };
+
+      function calculate(params) {
+        const rate = RATES[params.type].rate;
+        const areaCost = params.area * rate;
+        const discountApplied = params.area >= DISCOUNT_FROM;
+        const discount = discountApplied ? Math.round(areaCost * DISCOUNT_PERCENT / 100) : 0;
+        const afterDiscount = areaCost - discount;
+        const urgent = params.urgent ? Math.round(afterDiscount * URGENT_PERCENT / 100) : 0;
+        const lighting = params.lights * LIGHTING_RATE;
+        const total = afterDiscount + urgent + lighting;
+
+        return {
+          rate,
+          areaCost,
+          discountApplied,
+          discount,
+          afterDiscount,
+          urgent,
+          lighting,
+          total
+        };
+      }
+
+      function plural(value, one, few, many) {
+        const lastTwo = Math.abs(value) % 100;
+        const lastOne = lastTwo % 10;
+        if (lastTwo > 10 && lastTwo < 20) return many;
+        if (lastOne === 1) return one;
+        if (lastOne >= 2 && lastOne <= 4) return few;
+        return many;
+      }
+
+      function render() {
+        const result = calculate(state);
+        const areaProgress = ((state.area - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
+        const lightsProgress = (state.lights / LIGHTS_MAX) * 100;
+        const remainingToDiscount = Math.max(0, DISCOUNT_FROM - state.area);
+        const areaValueText = `${state.area} ${plural(state.area, 'квадратный метр', 'квадратных метра', 'квадратных метров')}`;
+        const lightsValueText = `${state.lights} ${plural(state.lights, 'единица', 'единицы', 'единиц')} освещения`;
+
+        el.area.value = String(state.area);
+        el.area.style.setProperty('--fill', `${areaProgress}%`);
+        el.area.setAttribute('aria-valuetext', areaValueText);
+        el.areaValueNumber.textContent = String(state.area);
+        el.areaValue.setAttribute('aria-label', areaValueText);
+        el.areaMinus.disabled = state.area <= AREA_MIN;
+        el.areaPlus.disabled = state.area >= AREA_MAX;
+        el.areaHint.classList.toggle('is-active', result.discountApplied);
+        el.areaHintText.textContent = result.discountApplied
+          ? 'Скидка 10% действует: порог 105 м² достигнут'
+          : `До скидки 10% — ${remainingToDiscount} м²`;
+
+        el.lights.value = String(state.lights);
+        el.lights.style.setProperty('--fill', `${lightsProgress}%`);
+        el.lightsValueNumber.textContent = String(state.lights);
+        el.lightsValue.setAttribute('aria-label', lightsValueText);
+        el.lights.setAttribute('aria-valuetext', lightsValueText);
+        el.lightsMinus.disabled = state.lights <= 0;
+        el.lightsPlus.disabled = state.lights >= LIGHTS_MAX;
+        el.lightsHintText.textContent = state.lights === 0
+          ? 'Освещение не добавлено'
+          : `${state.lights} ед. × 700 ₽ = ${formatRub(result.lighting)}`;
+        el.lightsHint.classList.toggle('is-active', state.lights > 0);
+
+        el.typeRadios.forEach((radio) => {
+          radio.checked = radio.value === state.type;
+        });
+        el.urgent.checked = state.urgent;
+
+        el.total.textContent = formatRub(result.total);
+        el.leadTotal.textContent = formatRub(result.total);
+        el.breakdownTotal.textContent = formatRub(result.total);
+
+        const configParts = [`${state.area} м²`, RATES[state.type].label];
+        if (state.lights > 0) configParts.push(`освещение ${state.lights} ед.`);
+        if (state.urgent) configParts.push('срочный проект');
+        el.summaryConfig.textContent = configParts.join(' · ');
+
+        el.areaMeta.textContent = `${state.area} м² × ${formatNumber(result.rate)} ₽/м²`;
+        el.areaAmount.textContent = formatRub(result.areaCost);
+
+        el.rowDiscount.classList.toggle('is-muted', !result.discountApplied);
+        if (result.discountApplied) {
+          el.discountMeta.textContent = `10% от ${formatRub(result.areaCost)}`;
+          el.discountAmount.textContent = `−${formatRub(result.discount)}`;
+          el.discountAmount.classList.add('receipt__amount--minus');
+        } else {
+          el.discountMeta.textContent = 'Не применена: площадь меньше 105 м²';
+          el.discountAmount.textContent = formatRub(0);
+          el.discountAmount.classList.remove('receipt__amount--minus');
+        }
+
+        el.rowUrgent.classList.toggle('is-muted', !state.urgent);
+        if (state.urgent) {
+          el.urgentMeta.textContent = `20% от ${formatRub(result.afterDiscount)}`;
+          el.urgentAmount.textContent = `+${formatRub(result.urgent)}`;
+          el.urgentAmount.classList.add('receipt__amount--plus');
+        } else {
+          el.urgentMeta.textContent = 'Не выбран';
+          el.urgentAmount.textContent = formatRub(0);
+          el.urgentAmount.classList.remove('receipt__amount--plus');
+        }
+
+        el.rowLights.classList.toggle('is-muted', state.lights === 0);
+        if (state.lights > 0) {
+          el.lightsMeta.textContent = `${state.lights} ед. × 700 ₽`;
+          el.lightsAmount.textContent = `+${formatRub(result.lighting)}`;
+          el.lightsAmount.classList.add('receipt__amount--plus');
+        } else {
+          el.lightsMeta.textContent = 'Не добавлено';
+          el.lightsAmount.textContent = formatRub(0);
+          el.lightsAmount.classList.remove('receipt__amount--plus');
+        }
+      }
+
+      function hideFormSuccess() {
+        if (!el.formSuccess.hidden) {
+          el.formSuccess.hidden = true;
+          el.formSuccessText.textContent = '';
+        }
+      }
+
+      function invalidateLead() {
+        hideFormSuccess();
+      }
+
+      function setArea(nextArea) {
+        const next = Math.min(AREA_MAX, Math.max(AREA_MIN, Math.round(nextArea)));
+        if (next === state.area) return;
+        state.area = next;
+        invalidateLead();
+        render();
+      }
+
+      function setLights(nextLights) {
+        const next = Math.min(LIGHTS_MAX, Math.max(0, Math.round(nextLights)));
+        if (next === state.lights) return;
+        state.lights = next;
+        invalidateLead();
+        render();
+      }
+
+      el.area.addEventListener('input', () => setArea(Number(el.area.value)));
+      el.areaMinus.addEventListener('click', () => setArea(state.area - 1));
+      el.areaPlus.addEventListener('click', () => setArea(state.area + 1));
+
+      el.lights.addEventListener('input', () => setLights(Number(el.lights.value)));
+      el.lightsMinus.addEventListener('click', () => setLights(state.lights - 1));
+      el.lightsPlus.addEventListener('click', () => setLights(state.lights + 1));
+
+      el.typeRadios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (!radio.checked || state.type === radio.value) return;
+          state.type = radio.value;
+          invalidateLead();
+          render();
+        });
+      });
+
+      el.urgent.addEventListener('change', () => {
+        state.urgent = el.urgent.checked;
+        invalidateLead();
+        render();
+      });
+
+      el.reset.addEventListener('click', () => {
+        Object.assign(state, DEFAULTS);
+        invalidateLead();
+        clearFieldError(el.leadName, el.nameError);
+        clearFieldError(el.leadPhone, el.phoneError);
+        render();
+      });
+
+      function setFieldError(input, errorElement, message) {
+        if (message) {
+          errorElement.textContent = message;
+          errorElement.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+        } else {
+          errorElement.textContent = '';
+          errorElement.hidden = true;
+          input.removeAttribute('aria-invalid');
+        }
+      }
+
+      function clearFieldError(input, errorElement) {
+        setFieldError(input, errorElement, '');
+      }
+
+      function validateLead() {
+        const name = el.leadName.value.trim();
+        const phone = el.leadPhone.value.trim();
+        const phoneDigits = (phone.match(/\d/g) || []).length;
+        let firstInvalid = null;
+
+        if (!name) {
+          setFieldError(el.leadName, el.nameError, 'Укажите имя.');
+          firstInvalid = el.leadName;
+        } else if (name.length < 2) {
+          setFieldError(el.leadName, el.nameError, 'Укажите имя — минимум 2 символа.');
+          firstInvalid = el.leadName;
+        } else {
+          clearFieldError(el.leadName, el.nameError);
+        }
+
+        if (!phone) {
+          setFieldError(el.leadPhone, el.phoneError, 'Укажите телефон.');
+          firstInvalid = firstInvalid || el.leadPhone;
+        } else if (phoneDigits < 5) {
+          setFieldError(el.leadPhone, el.phoneError, 'В номере телефона должно быть не меньше 5 цифр.');
+          firstInvalid = firstInvalid || el.leadPhone;
+        } else {
+          clearFieldError(el.leadPhone, el.phoneError);
+        }
+
+        if (firstInvalid) firstInvalid.focus();
+        return !firstInvalid;
+      }
+
+      el.leadForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        hideFormSuccess();
+        if (!validateLead()) return;
+
+        const name = el.leadName.value.trim();
+        const total = calculate(state).total;
+        el.formSuccessText.textContent = `${name}, заявка сформирована. Сумма дизайн-проекта: ${formatRub(total)}. Это демонстрационный режим: данные не отправлены и не сохранены.`;
+        el.formSuccess.hidden = false;
+        el.formSuccess.scrollIntoView({
+          block: 'nearest',
+          behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
+      });
+
+      el.leadName.addEventListener('input', () => {
+        clearFieldError(el.leadName, el.nameError);
+        hideFormSuccess();
+      });
+
+      el.leadPhone.addEventListener('input', () => {
+        clearFieldError(el.leadPhone, el.phoneError);
+        hideFormSuccess();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
